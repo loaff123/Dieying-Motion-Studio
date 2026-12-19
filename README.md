@@ -1,6 +1,6 @@
 # Dieying Motion Studio · 叠影
 
-[Open the editor](https://loaff123.github.io/Dieying-Motion-Studio/) · [中文版](https://loaff123.github.io/Dieying-Motion-Studio/?lang=zh) · [中文操作说明](GUIDE.zh-CN.md) · [Verification / 验收记录](VERIFICATION.md) · [Credits](CREDITS.md)
+[Open the editor](https://loaff123.github.io/Dieying-Motion-Studio/) · [中文版](https://loaff123.github.io/Dieying-Motion-Studio/?lang=zh) · [中文操作说明](GUIDE.zh-CN.md) · [Verification / 验收记录](VERIFICATION.md)
 
 The hammer falls eight seconds into a 15-second animation. Change 龙 to 回 in the text field on the right, then scrub past the impact. The letter is rebuilt from its strokes, so the bevels, shadows and sparks follow the new outline.
 
