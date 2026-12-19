@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>叠影 · 动效设计编辑器</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./vendor/paper-core.min.js"></script>
+  </head>
+  <body>
+    <header>
+      <img src="icon.svg" /><b>叠影</b><i></i>
+      <div id="filebar"></div>
+      <i></i>
+      <div id="tools"></div>
+      <span class="grow"></span>
+      <div id="actions"></div>
+    </header>
+    <main>
+      <aside>
+        <div class="cap">项目<span class="grow"></span><span id="addComp"></span></div>
+        <div id="project"></div>
+        <div class="cap">创作工具<span class="grow"></span><small>添加图层</small></div>
+        <div id="objects"></div>
+        <div class="cap">效果库<span class="grow"></span><small>应用到所选</small></div>
+        <div id="effects"></div>
+      </aside>
+      <section>
+        <div class="cap" id="stagebar"></div>
+        <div id="view">
+          <div id="frame">
+            <canvas id="screen"></canvas><svg xmlns="http://www.w3.org/2000/svg" id="overlay"></svg>
+          </div>
+          <div id="empty"></div>
+          <div id="warn"></div>
+        </div>
+        <div id="transport"></div>
+      </section>
+      <aside id="right">
+        <div class="cap" id="propbar"></div>
+        <div id="props"></div>
+      </aside>
+    </main>
+    <footer>
+      <div class="cap" id="tabs"></div>
+      <div id="editor"></div>
+    </footer>
+    <input type="file" hidden accept=".json,.dieying" id="file" />
+    <dialog id="modal"></dialog>
+    <div id="toast" hidden></div>
+    <div id="loading"><img src="icon.svg" width="52" />正在载入字库与渲染器…</div>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
