@@ -56,6 +56,8 @@ export function layer(c, type, opts = {}) {
     masks: [],
     ops: [],
     pins: [],
+    blur: false,
+    open: false,
     blend: '正常',
     matteMode: 'Alpha',
   }

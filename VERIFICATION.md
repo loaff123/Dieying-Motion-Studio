@@ -4,7 +4,7 @@
 
 Chrome 159.0.8154.108 on Windows used WebGL 2 through ANGLE on an RTX 5070. The checks used a clean Chrome profile, scripted mouse and keyboard input, direct renderer checks and the public frame API. The desktop checks used 1366 × 768 and 1600 × 900. A 3840 × 2160 check sampled frame 503 at 60 fps with the whole editor visible. The canvas occupied 2155 × 1212 pixels in that layout.
 
-The loopback server started on a free port and opened Chrome. All required files came from the same origin. The frame test blocked requests to other origins. The local run used the Node entry point directly. The Windows command wrapper was inspected separately.
+The loopback server started on a free port and opened Chrome. All required files came from the same origin. The frame test blocked requests to other origins. The Node entry point and the Windows command wrapper both started the editor. The wrapper opened a new loopback port in Chrome.
 
 | Check | Observed result |
 | --- | --- |
@@ -18,6 +18,12 @@ The loopback server started on a free port and opened Chrome. All required files
 | New project | Constructed a five-second ring animation with a parent, boolean hole, space and time handles and two instances. The tested anchor, parenting and precomposition changes preserved the sampled image. Undo, redo and time remapping worked. Reloaded JSON and the sampled image matched. |
 | Picking | Clicks through the middle of 回 selected the lower layer both before and after turning the text into a precomposition. |
 | Additional tests | 19 checks covered transform preservation, spatial speed, expressions, boolean results, compositing, shutter sampling, deformation, glyph holes, particles and procedural distribution. |
+
+### Browser checks
+
+In a signed-out Chrome session I opened the public repository, checked the ten internal links in the README and followed the link to GitHub Pages. After refreshing the editor I changed the glyph twice, dragged the playhead, moved the strike to 8.5 seconds, saved the project, edited it again and reopened the saved file. The canvas and clock matched the saved state at 8.8 seconds. There were no failed resource requests or console errors.
+
+A separate browser test enabled motion blur in both the composition and the layer, verified that the moving shape changed and checked that undo restored the original image. It also toggled the open-path checkbox after converting the shape to a path.
 
 ### Reproduce the frame comparison
 

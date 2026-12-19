@@ -596,7 +596,7 @@ function inspect() {
     }[type],
   }
   function row(p, n = names[p] || p) {
-    let v = o[p],
+    let v = ['blur', 'open'].includes(p) ? Boolean(o[p]) : o[p],
       attr = 'data-p="' + esc(p) + '" aria-label="' + esc(n) + '"',
       anim =
         !['start', 'end', 'name', 'text', 'interval'].includes(p) && !choices[p] && typeof v !== 'boolean'
@@ -919,8 +919,10 @@ props.addEventListener('input', (e) => {
         v = a
       }
       setProp(L, p, v)
-      prop = p
-      component = +(i || 0)
+      if (curveProps().includes(p)) {
+        prop = p
+        component = +(i || 0)
+      }
     }
     invalidate()
     paint()
