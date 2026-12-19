@@ -163,6 +163,26 @@ header {
   background: #1c2028;
   padding: 0 16px;
 }
+#languages {
+  display: flex;
+  gap: 8px;
+  margin-left: 9px;
+  font-size: 12px;
+}
+#languages a {
+  color: #aeb9cc;
+  padding: 5px 0;
+  text-decoration: none;
+}
+#languages a[aria-current='true'] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+#languages a:hover {
+  color: white;
+}
 header img {
   width: 29px;
   margin-right: 3px;
@@ -862,5 +882,84 @@ dialog .end {
   }
   #transport #tc {
     font-size: 10px;
+  }
+}
+
+/* The same project stays open while the labels change. */
+:root:lang(en) {
+  --right: clamp(300px, 21vw, 360px);
+  --track: clamp(308px, 23vw, 400px);
+}
+:lang(en) header b {
+  letter-spacing: .5px;
+}
+#props:lang(en) label {
+  width: 76px;
+  line-height: 1.2;
+}
+#props:lang(en) details > button {
+  padding-inline: 5px;
+  font-size: 12px;
+}
+#project .row button {
+  overflow: hidden;
+}
+#project .row button[data-act^='instance:'] {
+  flex: 0 0 28px;
+}
+#objects:lang(en) button {
+  padding-inline: 5px;
+  gap: 5px;
+}
+#tabs:lang(en) [data-interp] {
+  padding-inline: 3px;
+}
+dialog:lang(en) label {
+  min-width: 120px;
+}
+.node [data-value] {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1250px) {
+  header {
+    padding-inline: 8px;
+  }
+  header i {
+    margin-inline: 3px;
+  }
+  header button, header button.primary {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  #tools button {
+    width: 27px;
+  }
+  #stagebar {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  #stagebar i {
+    margin-inline: 3px;
+  }
+  #stagebar [data-act^='jumpCue'] {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 1130px) {
+  header, #filebar, #actions, #tools {
+    gap: 2px;
+  }
+  header button {
+    font-size: 12px;
+  }
+  #stagebar small {
+    display: none;
+  }
+}
+@media (max-width: 1029px) {
+  body {
+    overflow-x: auto;
   }
 }

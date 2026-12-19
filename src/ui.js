@@ -1,3 +1,5 @@
+import { tr } from './i18n.js'
+
 export const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
   esc = (s) =>
@@ -59,21 +61,30 @@ export const icon = (name) =>
       icons[name] +
       '"/></svg>'
     : ''
-export const B = (act, s = '', pic = '', title = s, on = false) =>
-  '<button type="button" data-act="' +
-  esc(act) +
-  '" title="' +
-  esc(title) +
-  '" class="' +
-  (on ? 'on' : '') +
-  '">' +
-  icon(pic) +
-  esc(s) +
-  '</button>'
+export const B = (act, s = '', pic = '', title = s, on = false) => {
+  const custom = act.startsWith('switch:') || act.startsWith('jumpCue:')
+  const label = custom ? s : tr(s)
+  const hint = act.startsWith('switch:') ? title : tr(title || (pic === 'trash' ? '删除' : ''))
+  const symbol = !label || ['ƒx', '↑', '↓', '›', '⌄', '×'].includes(label)
+  return (
+    '<button type="button" data-act="' +
+    esc(act) +
+    '" title="' +
+    esc(hint) +
+    '" aria-label="' +
+    esc(symbol ? hint : label) +
+    '" class="' +
+    (on ? 'on' : '') +
+    '">' +
+    icon(pic) +
+    esc(label) +
+    '</button>'
+  )
+}
 export const options = (a, value) =>
   a
     .map((i) => {
-      let [key, title] = Array.isArray(i) ? i : [i, i]
+      let [key, title] = Array.isArray(i) ? i : [i, tr(i)]
       return (
         '<option value="' +
         esc(key) +
@@ -91,7 +102,7 @@ let timer
 export function toast(s) {
   let x = $('#toast')
   x.hidden = false
-  x.textContent = s
+  x.textContent = tr(s)
   clearTimeout(timer)
   timer = setTimeout(() => (x.hidden = true), 3500)
 }

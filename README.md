@@ -1,17 +1,17 @@
 # Dieying Motion Studio · 叠影
 
-[Open the editor on GitHub Pages / 在线体验](https://loaff123.github.io/Dieying-Motion-Studio/) · [中文操作说明](GUIDE.zh-CN.md) · [Verification / 验收记录](VERIFICATION.md) · [Credits](CREDITS.md)
+[Open the editor](https://loaff123.github.io/Dieying-Motion-Studio/) · [中文版](https://loaff123.github.io/Dieying-Motion-Studio/?lang=zh) · [中文操作说明](GUIDE.zh-CN.md) · [Verification / 验收记录](VERIFICATION.md) · [Credits](CREDITS.md)
 
 The hammer falls eight seconds into a 15-second animation. Change 龙 to 回 in the text field on the right, then scrub past the impact. The letter is rebuilt from its strokes, so the bevels, shadows and sparks follow the new outline.
 
-I built this as a desktop browser editor. The interface is in Simplified Chinese. The opening scene is an editable [project file](demo.json). All geometry, lighting, simulation and sound are generated in the browser.
+I built this as a desktop browser editor. It opens in English. Use **English / 中文** in the top bar to change the interface without reloading the project. The artwork, your layer names and any expressions you save stay intact. The opening scene is an editable [project file](demo.json). All geometry, lighting, simulation and sound are generated in the browser.
 
 ## Try it
 
 1. Open the editor in desktop Chrome with WebGL 2 enabled. Press Space to play. The first load includes about 12 MB of Chinese stroke data.
-2. Click **锤击控制** above the canvas to jump to impact. Drag the diamond on the **锤击控制** timeline row to move the hammer, deformation, spark burst and sound together. Select that row to edit **力度 %**.
-3. **保存工程** downloads a JSON file. **打开** loads it again. Your edits stay on your device. Save before refreshing.
-4. Choose **新建** to start empty. Add a layer from the left, enable the stopwatch beside a property, scrub ahead, then edit the value to create a second key. Use **曲线** to adjust timing or **节点** to reroute geometry.
+2. Click **Hammer control** above the canvas to jump to impact. Drag the diamond on the **Hammer control** timeline row to move the hammer, deformation, spark burst and sound together. Select that row to edit **Force %**.
+3. **Save** downloads a JSON file. **Open** loads it again. Your edits stay on your device. Save before refreshing.
+4. Choose **New** to start empty. Add a layer from the left, enable the stopwatch beside a property, scrub ahead, then edit the value to create a second key. Use **Curve** to adjust timing or **Nodes** to reroute geometry.
 
 ## Run locally
 
@@ -27,6 +27,7 @@ The frame API steps through the built-in project with the whole editor visible. 
 
 锤头在第 8 秒落下。把右侧的「龙」换成「回」，再拖过击打点，可以看到笔画、孔洞、倒角、投影和火星跟着变化。打开时载入的是一份 15 秒的[可编辑工程](demo.json)。
 
+- [直接打开中文版](https://loaff123.github.io/Dieying-Motion-Studio/?lang=zh)，或用左上角的「English / 中文」切换界面。切换时保留编辑状态、源文字和表达式。
 - 点击画布上方的「锤击控制」定位落锤。拖动时间轴上同名图层的菱形，锤头、形变、火星和锤音会一起移动。选中该行可以调整力度。
 - 点「保存工程」下载 JSON 文件，点「打开」继续编辑。刷新会重新载入示例，请先保存。
 - 点「新建」可以从空白合成开始。添加图层，点属性旁的秒表，再拖动标尺到另一时刻修改数值，就能记录关键帧。

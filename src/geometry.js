@@ -1,3 +1,4 @@
+import { zh } from './i18n.js'
 import { T, V, M, clamp, rad, at, world, by, errors, active, mix, graph, val } from './core.js'
 const P = window.paper
 P.setup(new P.Size(1, 1))
@@ -104,7 +105,7 @@ function textPaths(o) {
         count++
         continue
       }
-      if (!han[ch] && !Object.hasOwn(latin.glyphs, ch)) errors.add('字库缺字 ' + ch + '，显示空框')
+      if (!han[ch] && !Object.hasOwn(latin.glyphs, ch)) errors.add(zh ? '字库缺字 ' + ch + '，显示空框' : 'Missing glyph ' + ch + '. A box replaces it.')
       if (!i || /\s/.test(chars[i - 1])) word++
       let idx = o.unit === '行' ? r : o.unit === '词' ? word : count,
         N =

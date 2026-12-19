@@ -1,3 +1,4 @@
+import { tr, zh, setLanguage, displayName, expressionNames } from './i18n.js'
 import {
   T,
   V,
@@ -29,7 +30,7 @@ import { canvas, render, opaqueAt, hits, camera, flat, cameras } from './render.
 import { paths, han, contours } from './geometry.js'
 import { invalidate } from './particles.js'
 import { unlock, startSound, elapsed, silence, level } from './audio.js'
-import { $, $$, B, icon, options, grow, sep, esc, toast, colors, fx, names, timecode } from './ui.js'
+import { $, $$, B, icon, options, grow, sep, esc, toast, colors, fx, names, timecode } from './ui.js?v=2'
 let P,
   C,
   L,
@@ -170,6 +171,20 @@ function add(type, opts = {}) {
   editor.scrollTop = 0
   return l
 }
+$('#languages').addEventListener('click', (event) => {
+  const link = event.target.closest('a')
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  if (exporting || link.lang === document.documentElement.lang) return
+  const nodeType = $('#nodeType')?.value
+  const scroll = [editor, props, $('#project')].map(el => [el, el.scrollLeft, el.scrollTop])
+  $('#toast').hidden = true
+  setLanguage(link.lang)
+  refresh()
+  if (nodeType) $('#nodeType').value = nodeType
+  for (const [el, x, y] of scroll) el.scrollTo(x, y)
+})
+
 const action = (a, b) => B(a, '', a, b)
 function toolbar() {
   $('#filebar').innerHTML =
@@ -207,7 +222,7 @@ function toolbar() {
     .join('')
   $('#project').innerHTML =
     '<div class="card"><canvas width="160" height="90" id="thumb"></canvas><div style="min-width:0;overflow:hidden">' +
-    esc(C.name) +
+    esc(displayName(C)) +
     '<br><small>' +
     C.w +
     ' × ' +
@@ -221,19 +236,19 @@ function toolbar() {
       .map(
         (c) =>
           '<div class="row">' +
-          B('switch:' + c.id, c.name, 'pre', c.name, c === C) +
+          B('switch:' + c.id, displayName(c), 'pre', displayName(c), c === C) +
           (C !== c ? B('instance:' + c.id, '', 'new', '插入预合成实例') : '') +
           '</div>',
       )
       .join('')
   const cues = C.layers
     .filter((x) => x.k.cue?.length)
-    .map((x) => B('jumpCue:' + x.id, x.name + '　' + textTime(x.k.cue[0].t) + ' s', 'key', '跳转至联动帧'))
+    .map((x) => B('jumpCue:' + x.id, displayName(x) + '　' + textTime(x.k.cue[0].t) + ' s', 'key', '跳转至联动帧'))
     .join('')
   $('#stagebar').innerHTML =
     icon('pre') +
     '　' +
-    esc(C.name) +
+    esc(displayName(C)) +
     sep +
     cues +
     grow +
@@ -246,7 +261,7 @@ function toolbar() {
     B('grid', '', 'grid', '网格', grid) +
     B('helpers', '', 'anchor', '图层控件', helpers)
   $('#transport').innerHTML =
-    '<select id="zoom">' +
+    '<select id="zoom" aria-label="' + (zh ? '视图缩放' : 'View zoom') + '">' +
     options(['适合', '50%', '75%', '100%', '150%', '200%'], preview) +
     '</select>' +
     B('fit', '', 'scale', '复位视图') +
@@ -259,7 +274,7 @@ function toolbar() {
     B('loop', '', 'loop', '循环工作区', loop) +
     '</div>' +
     grow +
-    '<meter id="meter" title="音色包络" min="0" max="100"></meter>' +
+    '<meter id="meter" title="' + tr('音色包络') + '" min="0" max="100"></meter>' +
     B('mute', '', mute ? 'mute' : 'audio', '声音') +
     '<small id="tc"></small>'
 }
@@ -286,7 +301,7 @@ function paint() {
   try {
     render(P, C, t)
   } catch (e) {
-    errors.add('无法绘制 ' + e.message)
+    errors.add((zh ? '无法绘制 ' : 'Render failed · ') + tr(e.message))
     console.error(e)
   }
   $('#thumb')?.getContext('2d').drawImage(canvas, 0, 0, 160, 90)
@@ -294,7 +309,9 @@ function paint() {
   $('#meter').value = level(C, t)
   $('#empty').innerHTML = C.layers.length
     ? ''
-    : '空白合成<br><small>使用上方绘图工具，或从左侧添加图层</small><br><br>' +
+    : (zh
+        ? '空白合成<br><small>使用上方绘图工具，或从左侧添加图层</small><br><br>'
+        : 'Empty composition<br><small>Draw with a tool above or add a layer from the left.</small><br><br>') +
       B('add:text', '添加文字', 'text') +
       B('add:shape', '添加形状', 'shape')
   if ($('#clock')) $('#clock').textContent = time()
@@ -306,7 +323,7 @@ function paint() {
     let o = at(C, L, t)
     for (let el of $$('#props [data-p]')) {
       if (el === document.activeElement || el.type === 'checkbox' || el.tagName === 'SELECT') continue
-      let v = o[el.dataset.p]
+      let v = el.dataset.p === 'name' ? displayName(o) : o[el.dataset.p]
       if (el.dataset.i != null) v = v?.[el.dataset.i]
       if (typeof v === 'number') el.value = textTime(v)
       else if (v != null) el.value = v
@@ -315,7 +332,7 @@ function paint() {
       el.classList.toggle('on', !!L.k[el.dataset.act.slice(4)]?.some((k) => Math.abs(k.t - t) < 1e-5))
   }
   guides()
-  $('#warn').textContent = [...errors].join(' · ')
+  $('#warn').textContent = [...errors].map(tr).join(' · ')
 }
 function seek(x) {
   t = clamp(x, 0, Math.max(0, C.d - 1 / C.fps))
@@ -358,13 +375,16 @@ function play() {
 }
 function dialog(title, html, fn) {
   modal.innerHTML =
-    '<form><h3>' +
-    esc(title) +
+    '<form><h3 id="dialogTitle">' +
+    esc(tr(title)) +
     '</h3>' +
     html +
     '<div class="end">' +
     B('close', '取消') +
-    '<button class="primary">确定</button></div></form>'
+    '<button class="primary">' + tr('确定') + '</button></div></form>'
+  for (const input of modal.querySelectorAll('input,textarea')) {
+    if (!input.hasAttribute('aria-label')) input.setAttribute('aria-labelledby', 'dialogTitle')
+  }
   modal.showModal()
   modal.querySelector('form').onsubmit = (e) => {
     e.preventDefault()
@@ -381,7 +401,7 @@ function settings(mode) {
   let c =
     mode === 'settings'
       ? C
-      : comp('合成 ' + String(mode === 'new' ? 1 : P.comps.length + 1).padStart(2, '0'))
+      : comp(tr('合成') + ' ' + String(mode === 'new' ? 1 : P.comps.length + 1).padStart(2, '0'))
   let fields = {
     name: '合成名',
     w: '宽度',
@@ -399,17 +419,17 @@ function settings(mode) {
       .map(
         ([p, n]) =>
           '<div class="row"><label>' +
-          n +
-          '</label><input required name="' +
+          tr(n) +
+          '</label><input required aria-label="' + tr(n) + '" name="' +
           p +
           '" value="' +
-          esc(c[p]) +
+          esc(p === 'name' ? displayName(c) : c[p]) +
           '" type="' +
           (p === 'name' ? 'text' : 'number') +
           '" step="any"></div>',
       )
       .join('') +
-      '<div class="row"><label>运动模糊</label><input name="blur" type="checkbox" ' +
+      '<div class="row"><label>' + tr('运动模糊') + '</label><input name="blur" aria-label="' + tr('运动模糊') + '" type="checkbox" ' +
       (c.blur ? 'checked' : '') +
       '></div>',
     (d) => {
@@ -418,7 +438,8 @@ function settings(mode) {
       change(() => {
         if (+d.end === c.end && c.end === c.d) d.end = d.d
         let prev = c.d
-        for (let p in fields) c[p] = p === 'name' ? d[p] : +d[p]
+        if (d.name !== displayName(c)) c.name = d.name
+        for (let p in fields) if (p !== 'name') c[p] = +d[p]
         c.end = clamp(c.end, 0.001, c.d)
         c.start = clamp(c.start, 0, c.end - 0.001)
         c.blur = !!d.blur
@@ -433,7 +454,7 @@ function settings(mode) {
 }
 function save() {
   let a = document.createElement('a')
-  a.download = C.name + '.dieying.json'
+  a.download = displayName(C) + '.dieying.json'
   a.href = URL.createObjectURL(new Blob([snapshot()], { type: 'application/json' }))
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 3000)
@@ -523,27 +544,27 @@ $('#file').onchange = async (e) => {
       restore(data, true)
       undo.push(old)
       redo = []
-      toast('已载入 ' + C.name)
+      toast((zh ? '已载入 ' : 'Opened ') + displayName(C))
     } catch (e) {
       restore(JSON.parse(old), true)
       throw e
     }
   } catch (err) {
-    toast('打开失败 · ' + err.message)
+    toast((zh ? '打开失败 · ' : 'Open failed · ') + tr(err.message))
   }
   e.target.value = ''
 }
 const unfolded = new Map()
 function layerList(except, filter = () => true) {
-  return [['', '无'], ...C.layers.filter((l) => l !== except && filter(l)).map((l) => [l.id, l.name])]
+  return [['', tr('无')], ...C.layers.filter((l) => l !== except && filter(l)).map((l) => [l.id, displayName(l)])]
 }
 function inspect() {
   $('#propbar').innerHTML =
-    '属性' +
+    tr('属性') +
     grow +
     (L
       ? '<small>' +
-        esc(labels[L.type]) +
+        esc(tr(labels[L.type])) +
         '</small>' +
         sep +
         action('copy', '复制图层 Ctrl D') +
@@ -551,16 +572,18 @@ function inspect() {
       : '')
   if (!L) {
     props.innerHTML =
-      '<div class="block muted">未选择图层<br>在画布或时间轴中选择一个对象。<br><br>' +
+      '<div class="block muted">' +
+      (zh ? '未选择图层<br>在画布或时间轴中选择一个对象。' : 'No layer selected<br>Select a layer on the canvas or timeline.') +
+      '<br><br>' +
       B('settings', '编辑合成', 'adjust') +
       '</div>'
     return
   }
   if (P.selection.length > 1) {
     props.innerHTML =
-      '<div class="block">已选择 ' +
-      P.selection.length +
-      ' 个图层<br>' +
+      '<div class="block">' +
+      (zh ? '已选择 ' + P.selection.length + ' 个图层' : P.selection.length + ' layers selected') +
+      '<br>' +
       B('pre', '预合成', 'pre') +
       B('clear', '取消选择') +
       '</div>'
@@ -579,7 +602,7 @@ function inspect() {
     matte: list,
     source: geom,
     collider: geom,
-    ref: P.comps.filter((c) => c !== C).map((c) => [c.id, c.name]),
+    ref: P.comps.filter((c) => c !== C).map((c) => [c.id, displayName(c)]),
     targetId: geom,
     particleId: layerList(L, (l) => l.type === 'particles'),
     blend: ['正常', '相加', '滤色', '正片叠底', '叠加'],
@@ -596,6 +619,7 @@ function inspect() {
     }[type],
   }
   function row(p, n = names[p] || p) {
+    n = tr(n)
     let v = ['blur', 'open'].includes(p) ? Boolean(o[p]) : o[p],
       attr = 'data-p="' + esc(p) + '" aria-label="' + esc(n) + '"',
       anim =
@@ -651,10 +675,10 @@ function inspect() {
       .join('')
   function section(name, s, show = false) {
     return (
-      '<details ' +
+      '<details data-section="' + esc(name) + '" ' +
       ((unfolded.get(type + name) ?? show) ? 'open' : '') +
       '><summary>' +
-      name +
+      tr(name) +
       '</summary>' +
       s +
       '</details>'
@@ -663,8 +687,8 @@ function inspect() {
   let html =
     '<div class="block"><div class="row">' +
     icon(type) +
-    '<input data-p="name" aria-label="名称" value="' +
-    esc(o.name) +
+    '<input data-p="name" aria-label="' + tr('名称') + '" value="' +
+    esc(displayName(o)) +
     '">' +
     B('up', '↑', '', '上移') +
     B('down', '↓', '', '下移') +
@@ -700,7 +724,7 @@ function inspect() {
         o.pins
           .map(
             (pin, i) =>
-              row(pin.id, '位置 ' + (i + 1)) +
+              row(pin.id, tr('位置') + ' ' + (i + 1)) +
               row(pin.id + 'rot', '旋转') +
               row(pin.id + 'scale', '缩放') +
               B('remove:pins:' + i, '删除图钉'),
@@ -718,7 +742,7 @@ function inspect() {
               (a.kind === '重复'
                 ? row(a.id + 'move', '步距')
                 : a.target !== undefined
-                  ? '<select data-target="' + i + '">' + options(geom, a.target) + '</select>'
+                  ? '<select aria-label="' + tr('目标点') + '" data-target="' + i + '">' + options(geom, a.target) + '</select>'
                   : ''),
           )
           .join(''),
@@ -748,7 +772,7 @@ function inspect() {
         o.emitters
           .map(
             (id, i) =>
-              '<div class="row"><select data-emitter="' +
+              '<div class="row"><select aria-label="' + tr('发射器') + '" data-emitter="' +
               i +
               '">' +
               options(geom, id) +
@@ -777,10 +801,10 @@ function inspect() {
   function sub(a, i, list) {
     return (
       '<div class="sub"><div class="row">' +
-      esc(a.kind) +
+      esc(tr(a.kind)) +
       grow +
-      B('order:' + list + ':' + i + ':-1', '↑') +
-      B('order:' + list + ':' + i + ':1', '↓') +
+      B('order:' + list + ':' + i + ':-1', '↑', '', '上移') +
+      B('order:' + list + ':' + i + ':1', '↓', '', '下移') +
       B('remove:' + list + ':' + i, '', 'trash') +
       '</div></div>'
     )
@@ -824,7 +848,7 @@ function inspect() {
             )
             .join(''),
       )
-      .join('') + '<small>从左侧效果库添加</small>',
+      .join('') + (zh ? '<small>从左侧效果库添加</small>' : '<small>Add effects from the left panel.</small>'),
     true,
   )
   html += section(
@@ -832,12 +856,12 @@ function inspect() {
     C.nodes
       .filter((n) => n.layer === o.id && o[n.id] !== undefined)
       .map((n) => row(n.id, n.kind))
-      .join('') || '<small>选择节点中的参数图层</small>',
+      .join('') || (zh ? '<small>选择节点中的参数图层</small>' : '<small>Select a layer linked to a parameter node.</small>'),
     true,
   )
   props.innerHTML = html
   for (let d of $$('#props details'))
-    d.ontoggle = () => unfolded.set(type + d.firstChild.textContent, d.open)
+    d.ontoggle = () => unfolded.set(type + d.dataset.section, d.open)
   if (o.lock) {
     for (let x of $$('#props input,#props button,#props textarea,#props select')) x.disabled = true
     props.insertAdjacentHTML('afterbegin', B('lock:' + o.id, '图层已锁定 · 解锁', 'lock'))
@@ -976,7 +1000,7 @@ function bakePath() {
   if (l.type === 'text') {
     let o = copy(l)
     delete o.id
-    l = add('shape', { ...o, type: 'shape', name: o.name + ' · 路径' })
+    l = add('shape', { ...o, type: 'shape', name: displayName(o) + ' · ' + tr('路径') })
     by(C, o.parent)
   } else {
     l.ops = []
@@ -1027,7 +1051,7 @@ function bottom() {
         grow +
         B('snap', '', 'snap', '吸附', snap) +
         sep +
-        '<small>－</small><input id="timelineZoom" type="range" min="1" max="8" step=".25" value="' +
+        '<small>－</small><input id="timelineZoom" aria-label="' + (zh ? '时间轴缩放' : 'Timeline zoom') + '" type="range" min="1" max="8" step=".25" value="' +
         zoom +
         '"><small>＋</small>'
       : tab === 'curve'
@@ -1047,7 +1071,7 @@ function timeline() {
     zoom * 100 +
     '%;min-height:100%;--space:' +
     (step / C.d) * 100 +
-    '%"><div id="ruler" class="line"><div class="entry"><div title="单击输入秒数" data-act="seconds" id="clock">' +
+    '%"><div id="ruler" class="line"><div class="entry"><div title="' + tr('单击输入秒数') + '" data-act="seconds" id="clock">' +
     time() +
     '</div>' +
     grow +
@@ -1082,7 +1106,7 @@ function timeline() {
         '" data-one="' +
         (p ? 1 : 0) +
         '" title="' +
-        esc(names[r.p] || r.p) +
+        esc(tr(names[r.p] || r.p)) +
         ' · ' +
         textTime(r.k.t) +
         ' s" class="key ' +
@@ -1118,10 +1142,10 @@ function timeline() {
       '">' +
       icon(l.type) +
       '</span><span class="name" title="' +
-      esc(l.name) +
+      esc(displayName(l)) +
       '">' +
-      esc(l.name) +
-      '</span><select aria-label="父级" data-parent="' +
+      esc(displayName(l)) +
+      '</span><select aria-label="' + tr('父级') + '" data-parent="' +
       l.id +
       '" ' +
       (l.lock ? 'disabled' : '') +
@@ -1143,7 +1167,7 @@ function timeline() {
           '<div class="line"><div class="entry" style="padding-left:76px" data-layer="' +
           l.id +
           '">' +
-          B('focus:' + l.id + ':' + p, names[p] || '参数 ' + p.slice(0, 5), 'curve', '查看曲线') +
+          B('focus:' + l.id + ':' + p, names[p] || tr('参数') + ' ' + p.slice(0, 5), 'curve', '查看曲线') +
           grow +
           B('plus:' + l.id + ':' + p, '', 'key', '增加关键帧') +
           '</div>' +
@@ -1311,17 +1335,17 @@ function curveProps() {
 }
 function curveTools() {
   let a = curveProps()
-  if (!L) return '先选择图层'
+  if (!L) return tr('先选择图层')
   if (!a.includes(prop)) prop = a[0]
   return (
-    '<select id="curveProp" style="width:122px">' +
+    '<select id="curveProp" aria-label="' + (zh ? '曲线属性' : 'Curve property') + '" style="width:122px">' +
     options(
-      a.map((p) => [p, names[p] || p]),
+      a.map((p) => [p, tr(names[p] || p)]),
       prop,
     ) +
     '</select>' +
     (Array.isArray(L[prop])
-      ? '<select id="component" style="width:55px">' +
+      ? '<select id="component" aria-label="' + (zh ? '分量' : 'Component') + '" style="width:55px">' +
         options(
           [
             [0, 'X'],
@@ -1338,8 +1362,8 @@ function curveTools() {
       .map(
         (p) =>
           '<small>' +
-          (p === 'in' ? '进入' : '离开') +
-          '</small><select style="width:78px" data-interp="' +
+          tr(p === 'in' ? '进入' : '离开') +
+          '</small><select aria-label="' + (p === 'in' ? tr('进入') : tr('离开')) + '" style="width:78px" data-interp="' +
           p +
           '">' +
           options(['线性', '曲线', '定格'], [...selected][0]?.[p]) +
@@ -1351,7 +1375,7 @@ function curveTools() {
 }
 function curve() {
   if (!L) {
-    editor.innerHTML = '<div class="block">在时间轴选择图层后查看曲线。</div>'
+    editor.innerHTML = '<div class="block">' + (zh ? '在时间轴选择图层后查看曲线。' : 'Select a layer on the timeline to see its curves.') + '</div>'
     return
   }
   let w = editor.clientWidth,
@@ -1507,15 +1531,15 @@ function curveDown(e) {
 }
 function graphTools() {
   return (
-    '<select style="width:116px" id="nodeType">' +
+    '<select style="width:116px" aria-label="' + (zh ? '节点类型' : 'Node type') + '" id="nodeType">' +
     options(Object.keys(ports)) +
     '</select>' +
-    B('node', '节点', 'new') +
+    B('node', zh ? '节点' : 'Add node', 'new') +
     B('duplicateNode', '复制') +
     B('group', '封装组') +
     B('ungroup', '解组') +
     grow +
-    '<small>从右端口拖到左端口 · 右键断开 · Shift 多选</small>'
+    (zh ? '<small>从右端口拖到左端口 · 右键断开 · Shift 多选</small>' : '<small>Drag right to left · Right-click to disconnect · Shift to select multiple nodes</small>')
   )
 }
 const pc = { 标量: '#ffbd77', 向量: '#97a3ff', 场: '#d399ff', 颜色: '#ff8ca8', 几何: '#64dbba' }
@@ -1536,10 +1560,10 @@ function nodes() {
         n.x +
         'px;top:' +
         n.y +
-        'px"><b>◈ 节点组 · ' +
+        'px"><b>◈ ' + (zh ? '节点组' : 'Group') + ' · ' +
         members.length +
         '</b><small>' +
-        members.map((a) => a.kind).join(' / ') +
+        members.map((a) => tr(a.kind)).join(' / ') +
         '</small><br>' +
         B('unfold:' + n.id, '展开编辑') +
         '</div>'
@@ -1589,10 +1613,10 @@ function nodes() {
       color +
       '">' +
       (n.group ? '◈ ' : '') +
-      n.kind +
+      tr(n.kind) +
       '　<small>' +
-      spec[0] +
-      '</small></b><select data-binding="' +
+      tr(spec[0]) +
+      '</small></b><select aria-label="' + (zh ? '绑定图层' : 'Layer binding') + '" data-binding="' +
       n.id +
       '">' +
       options(list, n.layer) +
@@ -1601,7 +1625,7 @@ function nodes() {
       '"></small>' +
       grow +
       B('locate:' + n.id, '定位') +
-      B('delnode:' + n.id, '×') +
+      B('delnode:' + n.id, '×', '', '删除') +
       '</div>'
     if (spec[0] !== '输出')
       html +=
@@ -1615,7 +1639,7 @@ function nodes() {
         y = n.y + 18 + i * 19
       html +=
         '<span class="socket" title="' +
-        spec[i] +
+        tr(spec[i]) +
         '" data-in="' +
         n.id +
         ':' +
@@ -1679,12 +1703,12 @@ function nodeValues() {
       }
       v =
         n.kind === '场源'
-          ? l.kind
+          ? tr(l.kind)
           : source
             ? source.type === 'text'
-              ? source.text + ' · ' + (han[source.text]?.[0].length || 0) + ' 笔'
-              : source.shape
-            : '未连接'
+              ? source.text + ' · ' + (han[source.text]?.[0].length || 0) + (zh ? ' 笔' : ' strokes')
+              : tr(source.shape)
+            : tr('未连接')
     }
     el.textContent = Array.isArray(v) ? v.map(textTime).join(',') : typeof v === 'number' ? textTime(v) : v
   }
@@ -1722,7 +1746,7 @@ function nodeDown(e) {
           target = C.nodes.find((x) => x.id === id)
         try {
           connect(C, target, +i, n)
-          toast('已连接 ' + n.kind + ' → ' + target.kind)
+          toast((zh ? '已连接 ' : 'Connected ') + tr(n.kind) + ' → ' + tr(target.kind))
         } catch (e) {
           toast(e.message)
         }
@@ -2215,7 +2239,7 @@ function precompose() {
   if (!layers.length) throw Error('请选择图层')
   if (layers.some((l) => l.lock)) throw Error('所选图层已锁定')
   let index = C.layers.indexOf(layers[0]),
-    sub = { ...copy(C), id: uid(), layers: layers.map((l) => copy(l)), name: '预合成 ' + P.comps.length }
+    sub = { ...copy(C), id: uid(), layers: layers.map((l) => copy(l)), name: tr('预合成') + ' ' + P.comps.length }
   for (let l of sub.layers)
     if (l.parent && !by(sub, l.parent)) {
       let p = by(C, l.parent)
@@ -2297,13 +2321,24 @@ function act(code) {
   if (cmd === 'charset')
     return dialog(
       '字库查询',
-      '<p>输入汉字查看是否收录，未收录的汉字显示空框。</p><input id="checkFont" placeholder="例如　龙回鼎"><p id="fontResult"></p><small>汉字轮廓源自文鼎字型 © 1999 Arphic Technology。按 <a href="./vendor/ARPHICPL.TXT" target="_blank">Arphic Public License</a> 分发，无担保。</small>',
+      zh
+        ? '<p>输入汉字查看是否收录，未收录的汉字显示空框。</p><input id="checkFont" placeholder="例如　龙回鼎"><p id="fontResult"></p><small>汉字轮廓源自文鼎字型 © 1999 Arphic Technology。按 <a href="./vendor/ARPHICPL.TXT" target="_blank">Arphic Public License</a> 分发，无担保。</small>'
+        : '<p>Enter Chinese characters to check the stroke library. A box replaces any missing glyph.</p>' +
+          '<input id="checkFont" aria-label="Chinese characters" placeholder="Try 龙回鼎"><p id="fontResult"></p>' +
+          '<small>Outlines © 1999 Arphic Technology. Distributed without warranty under the <a href="./vendor/ARPHICPL.TXT" target="_blank">Arphic Public License</a>.</small>',
       () => {},
     )
   if (cmd === 'help')
     return dialog(
       '叠影 · 操作指南',
-      '<p>点击时间标尺定位，空格播放，方向键逐帧。J / K 跳关键帧，F9 缓入缓出。Ctrl S 保存，Ctrl Z 撤销。</p><p>在「字坯」改字。在「锤击控制」拖动菱形调整整组时刻，改力度控制凹陷和飞溅。节点中从输出拖到输入，点输入断开。</p><p>点秒表开启动画，点菱形加帧，ƒx 编写表达式。画布上按 Shift 拖位置关键点创建切线，Alt 拖恢复尖角。钢笔拖出切线，点首点闭合，Enter 完成开放路径。</p><p>滚轮缩放，按住中键平移。Shift 多选图层，Ctrl Shift C 预合成。切换合成后，项目中的加号可插入第二个实例。</p><small>字库包含 9,574 个汉字。未收录的字符显示空框。</small>',
+      zh
+        ? '<p>点击时间标尺定位，空格播放，方向键逐帧。J / K 跳关键帧，F9 缓入缓出。Ctrl S 保存，Ctrl Z 撤销。</p><p>在「字坯」改字。在「锤击控制」拖动菱形调整整组时刻，改力度控制凹陷和飞溅。节点中从输出拖到输入，点输入断开。</p><p>点秒表开启动画，点菱形加帧，ƒx 编写表达式。画布上按 Shift 拖位置关键点创建切线，Alt 拖恢复尖角。钢笔拖出切线，点首点闭合，Enter 完成开放路径。</p><p>滚轮缩放，按住中键平移。Shift 多选图层，Ctrl Shift C 预合成。切换合成后，项目中的加号可插入第二个实例。</p><small>字库包含 9,574 个汉字。未收录的字符显示空框。</small>'
+        : '<p>Click the ruler to seek. Space plays or pauses. Arrow keys step one frame. J and K jump between keyframes. F9 eases the selection. Ctrl S saves and Ctrl Z undoes.</p>' +
+          '<p>Edit the glyph on the Source text layer. Drag the diamond on Hammer control to retime the impact. Force % controls the dent and sparks. In Nodes, drag an output to an input. Click the input to disconnect.</p>' +
+          '<p>Click a stopwatch to animate a property, the diamond to add a keyframe, or ƒx to write an expression. Shift-drag a position key on the canvas to add tangents. Alt-drag to restore a corner.</p>' +
+          '<p>With the Pen tool, drag out handles, then click the first point to close or press Enter to leave the path open. Scroll to zoom and drag with the middle button to pan.</p>' +
+          '<p>Shift-click to select multiple layers and press Ctrl Shift C to precompose. Switch compositions and click + in Project to insert another instance.</p>' +
+          '<small>The built-in stroke library covers 9,574 Chinese characters. Missing glyphs appear as boxes.</small>',
       () => {},
     )
   if (['new', 'comp', 'settings'].includes(cmd)) return settings(cmd)
@@ -2362,13 +2397,15 @@ function act(code) {
     )
   if (cmd === 'expr')
     return dialog(
-      '表达式 · ' + (names[a] || a),
+      tr('表达式') + ' · ' + tr(names[a] || a),
       '<textarea name="expr" rows="4" placeholder="value + wiggle(2, 5)">' +
-        esc(L.e[a]) +
-        '</textarea><small>time · value · wiggle(2, 5) · loopOut("cycle") · ease(time,0,1,0,100)<br>thisComp.layer("控制器").transform.rotation.valueAtTime(time - 0.1)<br>留空移除表达式</small>',
+        esc(expressionNames(C.layers, L.e[a])) +
+        '</textarea><small>time · value · wiggle(2, 5) · loopOut("cycle") · ease(time,0,1,0,100)<br>thisComp.layer("' +
+        (zh ? '锤击控制' : 'Hammer control') + '").transform.rotation.valueAtTime(time - 0.1)<br>' +
+        (zh ? '留空移除表达式' : 'Leave blank to remove the expression.') + '</small>',
       ({ expr }) =>
         change(() => {
-          if (expr.trim()) L.e[a] = expr.trim()
+          if (expr.trim()) L.e[a] = expressionNames(C.layers, expr.trim(), true)
           else delete L.e[a]
           prop = a
         }),
@@ -2546,7 +2583,7 @@ function act(code) {
     if (cmd === 'copy') {
       let q = copy(L)
       q.id = uid()
-      q.name += ' 副本'
+      q.name = displayName(L) + ' ' + tr('副本')
       C.layers.splice(C.layers.indexOf(L), 0, q)
       select(q.id)
     }
@@ -2565,7 +2602,7 @@ function act(code) {
       let o = at(C, L, t)
       add('solid', {
         source: L.id,
-        name: L.name + ' · 实体',
+        name: displayName(L) + ' · ' + tr('实体'),
         position: o.position,
         depth: 65,
         color: o.color,
@@ -2658,7 +2695,7 @@ document.addEventListener('change', (e) => {
 document.addEventListener('input', (e) => {
   if (e.target.id === 'checkFont')
     $('#fontResult').textContent = [...e.target.value]
-      .map((ch) => ch + ' ' + (han[ch] ? han[ch][0].length + ' 笔' : '未收录'))
+      .map((ch) => ch + ' ' + (han[ch] ? han[ch][0].length + (zh ? ' 笔' : ' strokes') : tr('未收录')))
       .join('　')
   if (e.target.id === 'timelineZoom') {
     zoom = +e.target.value
@@ -2674,7 +2711,7 @@ document.addEventListener('keydown', (e) => {
     clipboard = allKeys()
       .filter((x) => selected.has(x.k))
       .map((x) => ({ k: copy(x.k), p: x.p, id: x.l.id }))
-    toast('复制了 ' + clipboard.length + ' 帧')
+    toast(zh ? '复制了 ' + clipboard.length + ' 帧' : 'Keyframes copied · ' + clipboard.length)
     return
   }
   if (ctrl && k === 'v' && clipboard.length) {

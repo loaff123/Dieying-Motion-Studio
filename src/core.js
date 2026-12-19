@@ -1,3 +1,4 @@
+import { tr, zh, displayName } from './i18n.js'
 import * as T from '../vendor/three.module.min.js'
 export { T }
 export const V = T.Vector3,
@@ -38,7 +39,7 @@ export const comp = (name = '合成 01') => ({
 export function layer(c, type, opts = {}) {
   let l = {
     id: uid(),
-    name: labels[type] + ' ' + (c.layers.length + 1),
+    name: tr(labels[type]) + ' ' + (c.layers.length + 1),
     type,
     start: 0,
     end: c.d,
@@ -227,7 +228,7 @@ function evaluate(c, l, p, t, stack) {
     expr = l.e[p]
   if (!expr) return value
   let id = l.id + '.' + p
-  if (stack.includes(id)) throw Error('表达式循环 ' + l.name + ' / ' + p)
+  if (stack.includes(id)) throw Error((zh ? '表达式循环 ' : 'Expression cycle in ') + displayName(l) + ' / ' + p)
   let tokens = expr
     .match(/\s+|"(?:\\.|[^"\\])*"|'[^']*'|\d+(?:\.\d*)?|\.\d+|[\w\u4e00-\u9fff]+|./gu)
     .filter((x) => x.trim())
@@ -236,7 +237,7 @@ function evaluate(c, l, p, t, stack) {
     peek = () => tokens[i],
     take = (s) => {
       let x = tokens[i++]
-      if (!x || (s && x !== s)) throw Error('需要 ' + (s || '数值'))
+      if (!x || (s && x !== s)) throw Error((zh ? '需要 ' : 'Expected ') + (s || (zh ? '数值' : 'a value')))
       return x
     }
   function args(left = '(', right = ')') {
@@ -297,7 +298,7 @@ function evaluate(c, l, p, t, stack) {
       take('layer')
       let name = args()[0]
       target = c.layers.find((k) => k.name === name)
-      if (!target) throw Error('找不到图层 ' + name)
+      if (!target) throw Error((zh ? '找不到图层 ' : 'Unknown layer ') + name)
       take('.')
       x = take()
     }
@@ -313,7 +314,7 @@ function evaluate(c, l, p, t, stack) {
       !Object.hasOwn(target, x) ||
       (!['number', 'string'].includes(typeof target[x]) && !Array.isArray(target[x]))
     )
-      throw Error('未知属性 ' + x)
+      throw Error((zh ? '未知属性 ' : 'Unknown property ') + x)
     let time = t
     if (peek() === '.' && tokens[i + 1] === 'valueAtTime') {
       i += 2
@@ -356,7 +357,7 @@ export function val(c, l, p, t) {
   try {
     return evaluate(c, l, p, t, [])
   } catch (e) {
-    errors.add(l.name + ' · ' + p + '：' + e.message + '，已回退')
+    errors.add(displayName(l) + ' · ' + p + ' · ' + tr(e.message) + (zh ? '，已回退' : '. Using the original value.'))
     return sample(l, p, t)
   }
 }
@@ -423,7 +424,7 @@ export function feed(c, l, kind) {
     }
     node = c.nodes.find((n) => n.id === node.inputs[0])
   }
-  errors.add(kind + '节点未连接')
+  errors.add(tr(kind) + (zh ? '节点未连接' : ' node disconnected'))
 }
 export function at(c, l, t) {
   let o = { ...l }

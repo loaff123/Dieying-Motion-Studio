@@ -1,16 +1,22 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>叠影 · 动效设计编辑器</title>
+    <title data-zh="叠影 · 动效设计编辑器">Dieying · Motion Studio</title>
     <link rel="icon" href="./icon.svg" />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=2" />
+    <script type="module" src="./src/i18n.js"></script>
     <script src="./vendor/paper-core.min.js"></script>
   </head>
   <body>
     <header>
-      <img src="icon.svg" /><b>叠影</b><i></i>
+      <img src="icon.svg" alt="" /><b data-zh="叠影">Dieying</b>
+      <nav id="languages" aria-label="Language" data-label-zh="语言">
+        <a href="?lang=en" lang="en" hreflang="en" aria-current="true">English</a>
+        <a href="?lang=zh" lang="zh-CN" hreflang="zh-CN">中文</a>
+      </nav>
+      <i></i>
       <div id="filebar"></div>
       <i></i>
       <div id="tools"></div>
@@ -19,21 +25,21 @@
     </header>
     <main>
       <aside>
-        <div class="cap">项目<span class="grow"></span><span id="addComp"></span></div>
+        <div class="cap"><span data-zh="项目">Project</span><span class="grow"></span><span id="addComp"></span></div>
         <div id="project"></div>
-        <div class="cap">创作工具<span class="grow"></span><small>添加图层</small></div>
+        <div class="cap"><span data-zh="创作工具">Layers</span><span class="grow"></span><small data-zh="添加图层">Add layer</small></div>
         <div id="objects"></div>
-        <div class="cap">效果库<span class="grow"></span><small>应用到所选</small></div>
+        <div class="cap"><span data-zh="效果库">Effects</span><span class="grow"></span><small data-zh="应用到所选">Apply to selection</small></div>
         <div id="effects"></div>
       </aside>
       <section>
         <div class="cap" id="stagebar"></div>
         <div id="view">
           <div id="frame">
-            <canvas id="screen"></canvas><svg xmlns="http://www.w3.org/2000/svg" id="overlay"></svg>
+            <canvas id="screen" aria-label="Composition preview" data-label-zh="合成预览"></canvas><svg xmlns="http://www.w3.org/2000/svg" id="overlay"></svg>
           </div>
           <div id="empty"></div>
-          <div id="warn"></div>
+          <div id="warn" role="status"></div>
         </div>
         <div id="transport"></div>
       </section>
@@ -47,9 +53,9 @@
       <div id="editor"></div>
     </footer>
     <input type="file" hidden accept=".json,.dieying" id="file" />
-    <dialog id="modal"></dialog>
-    <div id="toast" hidden></div>
-    <div id="loading"><img src="icon.svg" width="52" />正在载入字库与渲染器…</div>
-    <script type="module" src="./src/app.js"></script>
+    <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <div id="loading"><img src="icon.svg" width="52" alt="" /><span data-zh="正在载入字库与渲染器…">Loading fonts and renderer…</span></div>
+    <script type="module" src="./src/app.js?v=2"></script>
   </body>
 </html>
